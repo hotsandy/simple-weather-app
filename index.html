@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="A premium, glassmorphic dark-mode weather application using real-time open weather data.">
+  <title>AeroWeather - Premium Weather Forecast</title>
+  <!-- Google Fonts: Outfit -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="background-decorations">
+    <div class="glow-orb orb-1"></div>
+    <div class="glow-orb orb-2"></div>
+  </div>
+
+  <main class="app-container">
+    <header class="app-header">
+      <div class="brand">
+        <svg class="brand-logo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M17.5 19A3.5 3.5 0 0 0 21 15.5c0-2.79-2.54-4.5-5-4.5-.32 0-.64.03-.95.09A6 6 0 0 0 3.5 11.5c0 3.58 3.1 6.5 6.5 6.5h7.5z" />
+          <path d="M12 2v2" />
+          <path d="m4.93 4.93 1.41 1.41" />
+          <path d="M20 12h2" />
+          <path d="m19.07 4.93-1.41 1.41" />
+        </svg>
+        <h1>AeroWeather</h1>
+      </div>
+      
+      <div class="header-controls">
+        <button id="theme-toggle" class="theme-toggle-btn glass" aria-label="Toggle Theme">
+          <svg class="sun-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="5"></circle>
+            <line x1="12" y1="1" x2="12" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="23"></line>
+            <line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line>
+            <line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line>
+            <line x1="1" y1="12" x2="3" y2="12"></line>
+            <line x1="21" y1="12" x2="23" y2="12"></line>
+            <line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line>
+            <line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line>
+          </svg>
+          <svg class="moon-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+          </svg>
+        </button>
+        
+        <div class="search-wrapper">
+          <div class="search-bar">
+            <svg class="search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input type="text" id="city-input" placeholder="Search city..." autocomplete="off">
+            <button id="search-btn" aria-label="Search">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <line x1="5" y1="12" x2="19" y2="12"></line>
+                <polyline points="12 5 19 12 12 19"></polyline>
+              </svg>
+            </button>
+          </div>
+          <div class="suggestions-dropdown" id="suggestions"></div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Favorites Bar -->
+    <div class="favorites-bar glass hidden" id="favorites-bar">
+      <span class="favorites-label">Favorites:</span>
+      <div class="favorites-list" id="favorites-list"></div>
+    </div>
+
+    <!-- Error View -->
+    <div class="error-container hidden" id="error-screen">
+      <div class="error-card glass">
+        <svg class="error-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"></circle>
+          <line x1="12" y1="8" x2="12" y2="12"></line>
+          <line x1="12" y1="16" x2="12.01" y2="16"></line>
+        </svg>
+        <p id="error-msg">Could not find weather data for this location. Please try another city.</p>
+        <button id="retry-btn">Try Again</button>
+      </div>
+    </div>
+
+    <!-- Main Dashboard -->
+    <div class="dashboard-grid" id="weather-dashboard">
+      <!-- Loading Skeleton (Shown by default, hidden when loaded) -->
+      <div class="skeleton-loader" id="loading-screen">
+        <div class="skeleton-card hero-skeleton glass"></div>
+        <div class="skeleton-details-grid">
+          <div class="skeleton-card glass"></div>
+          <div class="skeleton-card glass"></div>
+          <div class="skeleton-card glass"></div>
+          <div class="skeleton-card glass"></div>
+        </div>
+        <div class="skeleton-card hourly-skeleton glass"></div>
+        <div class="skeleton-card daily-skeleton glass"></div>
+      </div>
+
+      <!-- Real Weather Content (Hidden by default, shown when loaded) -->
+      <div class="dashboard-content hidden" id="dashboard-content">
+        <!-- Hero: Current Weather Card -->
+        <section class="hero-card glass fade-in-up">
+          <div class="hero-main">
+            <div class="location-time">
+              <div class="location-header">
+                <h2 id="city-name">London</h2>
+                <button id="fav-toggle-btn" class="fav-btn" aria-label="Toggle Favorite">
+                  <svg class="star-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+                  </svg>
+                </button>
+              </div>
+              <p id="current-date">Wednesday, June 10</p>
+            </div>
+            <div class="temperature-container">
+              <div class="temp-wrapper">
+                <span id="current-temp">21</span><span class="temp-unit">°C</span>
+              </div>
+              <p id="weather-desc">Partly Cloudy</p>
+            </div>
+          </div>
+          <div class="hero-visual">
+            <div id="weather-icon-large" class="weather-icon-anim">
+              <!-- Inline Animated SVG injected here -->
+            </div>
+            <div class="temp-range">
+              <span>H: <strong id="temp-max">24°</strong></span>
+              <span>L: <strong id="temp-min">15°</strong></span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Weather Stats Grid -->
+        <section class="stats-grid fade-in-up" style="animation-delay: 0.1s;">
+          <div class="stat-card glass">
+            <div class="stat-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
+              </svg>
+              <h3>Feels Like</h3>
+            </div>
+            <p class="stat-value" id="feels-like">20°C</p>
+            <p class="stat-desc">Wind and humidity effects</p>
+          </div>
+
+          <div class="stat-card glass">
+            <div class="stat-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z"></path>
+              </svg>
+              <h3>Humidity</h3>
+            </div>
+            <p class="stat-value" id="humidity">64%</p>
+            <p class="stat-desc" id="humidity-desc">The dew point is 13°C</p>
+          </div>
+
+          <div class="stat-card glass">
+            <div class="stat-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"></path>
+              </svg>
+              <h3>Wind</h3>
+            </div>
+            <p class="stat-value" id="wind-speed">12 km/h</p>
+            <p class="stat-desc" id="wind-dir">Blowing from Northeast</p>
+          </div>
+
+          <div class="stat-card glass">
+            <div class="stat-header">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="10"></circle>
+                <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+              </svg>
+              <h3>Sunrise / Sunset</h3>
+            </div>
+            <div class="sunrise-sunset">
+              <div>
+                <span class="label">Sunrise</span>
+                <span class="val" id="sunrise-time">05:12 AM</span>
+              </div>
+              <div class="divider"></div>
+              <div>
+                <span class="label">Sunset</span>
+                <span class="val" id="sunset-time">09:18 PM</span>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Hourly Forecast -->
+        <section class="forecast-section glass fade-in-up" style="animation-delay: 0.2s;">
+          <h3 class="section-title">Hourly Forecast (24h)</h3>
+          <div class="hourly-list" id="hourly-forecast-list">
+            <!-- Dynamic elements injected here -->
+          </div>
+        </section>
+
+        <!-- Daily Forecast -->
+        <section class="forecast-section glass fade-in-up" style="animation-delay: 0.3s;">
+          <h3 class="section-title">5-Day Forecast</h3>
+          <div class="daily-list" id="daily-forecast-list">
+            <!-- Dynamic elements injected here -->
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="app-footer">
+    <p>Powered by <a href="https://open-meteo.com/" target="_blank" rel="noopener noreferrer">Open-Meteo API</a> • Crafted with Care</p>
+  </footer>
+
+  <!-- Toast Notification Container -->
+  <div class="toast-container" id="toast-container"></div>
+
+  <script type="module" src="app.js"></script>
+</body>
+</html>
