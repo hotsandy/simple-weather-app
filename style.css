@@ -146,13 +146,27 @@ body {
   animation: pulse-glow 3s infinite alternate;
 }
 
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
 .brand h1 {
-  font-size: 1.5rem;
+  font-size: 1.35rem;
   font-weight: 700;
   letter-spacing: -0.5px;
   background: linear-gradient(135deg, #fff 40%, var(--text-secondary));
   -webkit-background-clip: text;
   -webkit-text-fill-color: transparent;
+}
+
+.brand-author {
+  font-size: 0.72rem;
+  font-weight: 500;
+  color: var(--text-secondary);
+  opacity: 0.8;
+  margin-top: 0.05rem;
 }
 
 /* Search Bar & Auto-suggestions */
